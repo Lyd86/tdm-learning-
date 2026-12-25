@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CPPH 3rd Edition (2026) — Interactive TDM Learning Module & Full Calculator Suite</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f4c81;
+      --primary-light: #e0f2fe;
+      --accent: #0d9488;
+      --accent-light: #ccfbf1;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --radius: 12px;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f4c81 0%, #0d9488 100%);
+      color: #fff;
+      padding: 20px 16px;
+      box-shadow: var(--shadow);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+    header p { font-size: 0.875rem; opacity: 0.92; margin-top: 4px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .hbadge {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    /* Patient Profile Bar */
+    .profile-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin: 16px auto;
+      box-shadow: var(--shadow);
+    }
+    .profile-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .profile-title { font-weight: 700; font-size: 0.95rem; color: var(--primary); }
+    .age-toggle { display: flex; gap: 6px; flex-wrap: wrap; }
+    .age-btn {
+      padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .age-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .profile-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;
+    }
+    .field label {
+      display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted);
+      margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.02em;
+    }
+    .field input, .field select {
+      width: 100%; padding: 7px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.875rem; background: #fff; color: var(--text);
+    }
+    .field input:focus, .field select:focus { outline: 2px solid var(--primary-light); border-color: var(--primary); }
+    .metrics-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .metric-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px;
+    }
+    .metric-box .mlabel { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+    .metric-box .mval { font-size: 1rem; font-weight: 700; color: var(--primary); }
+    .metric-box .msub { font-size: 0.68rem; color: var(--muted); }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0;
+    }
+    .tab-btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .tab-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px; margin-bottom: 14px;
+    }
+
+    /* Sub-tabs inside calculators */
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .sub-btn {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .calc-section { display: none; }
+    .calc-section.active { display: block; }
+
+    /* Alerts & Results */
+    .alert-box {
+      display: flex; gap: 10px; padding: 10px 12px; border-radius: 8px;
+      font-size: 0.83rem; margin-bottom: 10px; align-items: flex-start;
+    }
+    .alert-info { background: var(--primary-light); border: 1px solid #bae6fd; color: #0c4a6e; }
+    .alert-warning { background: var(--warning-bg); border: 1px solid #fde68a; color: #92400e; }
+    .alert-danger { background: var(--danger-bg); border: 1px solid #fecaca; color: #991b1b; }
+    .alert-success { background: var(--success-bg); border: 1px solid #bbf7d0; color: #166534; }
+    .res-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px;
+    }
+    .res-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 8px; padding: 12px;
+    }
+    .res-box.accent { border-left-color: var(--accent); }
+    .res-box.warn { border-left-color: var(--warning); }
+    .res-box.danger { border-left-color: var(--danger); }
+    .res-label { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .res-val { font-size: 1.15rem; font-weight: 800; color: var(--text); margin: 2px 0; }
+    .res-note { font-size: 0.76rem; color: var(--muted); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-weight: 700; color: var(--muted); }
+    tr.highlight-row { background: var(--primary-light); font-weight: 600; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+      border-radius: 8px; border: none; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+    /* Drug Grid */
+    .drug-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .drug-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .drug-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--primary); }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 600;
+      margin-right: 4px; margin-bottom: 6px;
+    }
+    .tag-blue { background: var(--primary-light); color: var(--primary); }
+    .tag-teal { background: var(--accent-light); color: #0f766e; }
+    .tag-amber { background: var(--warning-bg); color: var(--warning); }
+
+    /* Flashcards */
+    .flashcard-wrap { perspective: 1000px; max-width: 620px; margin: 16px auto; }
+    .flashcard {
+      background: var(--surface); border: 2px solid var(--primary-light); border-radius: 14px;
+      min-height: 210px; padding: 24px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center; cursor: pointer;
+      box-shadow: var(--shadow); transition: border-color 0.2s;
+    }
+    .flashcard.flipped { background: #f0f9ff; border-color: var(--primary); }
+    .fc-cat { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    .fc-text { font-size: 1.05rem; font-weight: 600; color: var(--text); }
+    .fc-hint { font-size: 0.75rem; color: var(--muted); margin-top: 14px; }
+
+    /* Quiz */
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 10px 14px; margin-bottom: 8px;
+      border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer;
+      font-size: 0.87rem; transition: all 0.15s;
+    }
+    .quiz-opt:hover { border-color: var(--primary); background: var(--surface-2); }
+    .quiz-opt.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); font-weight: 600; }
+    .quiz-opt.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+    /* Modal */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      z-index: 1000; justify-content: center; align-items: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; max-width: 560px; width: 100%;
+      max-height: 85vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .copy-toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 0.83rem; display: none; z-index: 2000;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>CPPH 3rd Edition (2026) — Interactive TDM Learning Module &amp; Calculator Suite</h1>
+    <p>Adult, Pediatric &amp; Neonatal TDM • PPUKM TDM Booklet 2017 Weight Rules • Dialysis &amp; IP Vancomycin • Digoxin K⁺ Safety</p>
+    <div class="badge-row">
+      <span class="hbadge">PPUKM TDM Booklet 2017</span>
+      <span class="hbadge">Vanc TBW LD (Max 3 g)</span>
+      <span class="hbadge">BMI-Based CLCr</span>
+      <span class="hbadge">IP Vancomycin (PD)</span>
+      <span class="hbadge">Digoxin K⁺ Safety</span>
+      <span class="hbadge">Digibind &amp; Antidotes</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- GLOBAL PATIENT PROFILE BAR -->
+  <div class="profile-bar">
+    <div class="profile-header">
+      <div class="profile-title">Global Patient Profile (updates all calculators live)</div>
+      <div class="age-toggle">
+        <button class="age-btn active" onclick="setAgeGroup('adult', this)">Adult (≥18 yr)</button>
+        <button class="age-btn" onclick="setAgeGroup('peds', this)">Pediatric (1 mo–17 yr)</button>
+        <button class="age-btn" onclick="setAgeGroup('neo', this)">Neonate (&lt;28 d)</button>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div class="field"><label>Sex</label><select id="pt-sex" onchange="recalcAll()"><option value="M">Male</option><option value="F">Female</option></select></div>
+      <div class="field"><label id="lbl-age">Age (years)</label><input type="number" id="pt-age" value="55" min="0" max="120" oninput="recalcAll()"></div>
+      <div class="field"><label>Actual BW / TBW (kg)</label><input type="number" id="pt-wt" value="72" min="0.5" max="300" step="0.1" oninput="recalcAll()"></div>
+      <div class="field"><label>Height (cm)</label><input type="number" id="pt-ht" value="170" min="30" max="230" oninput="recalcAll()"></div>
+      <div class="field"><label>SCr (µmol/L)</label><input type="number" id="pt-scr" value="90" min="15" max="1500" oninput="recalcAll()"></div>
+      <div class="field"><label>Albumin (g/L)</label><input type="number" id="pt-alb" value="38" min="10" max="60" oninput="recalcAll()"></div>
+    </div>
+    <div class="metrics-strip">
+      <div class="metric-box"><div class="mlabel">BMI</div><div class="mval" id="m-bmi">—</div><div class="msub" id="m-bmi-cat">—</div></div>
+      <div class="metric-box"><div class="mlabel">IBW (PPUKM 2017)</div><div class="mval" id="m-ibw">—</div><div class="msub" id="m-pct-ibw">—</div></div>
+      <div class="metric-box"><div class="mlabel">Dosing Weight (DW / AdjBW)</div><div class="mval" id="m-dw">—</div><div class="msub" id="m-dw-note">—</div></div>
+      <div class="metric-box"><div class="mlabel">Estimated CLCr / eGFR</div><div class="mval" id="m-clcr">—</div><div class="msub" id="m-clcr-wt">—</div></div>
+    </div>
+  </div>
+
+  <!-- MAIN NAVIGATION -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="openTab('tab-calcs', this)">🧮 TDM Calculators</button>
+    <button class="tab-btn" onclick="openTab('tab-drugs', this)">📚 All TDM Drugs</button>
+    <button class="tab-btn" onclick="openTab('tab-bw', this)">⚖️ Body Weight Rules (PPUKM)</button>
+    <button class="tab-btn" onclick="openTab('tab-tox', this)">🧪 Antidotes &amp; Toxicology</button>
+    <button class="tab-btn" onclick="openTab('tab-fc', this)">🗂️ Flashcards</button>
+    <button class="tab-btn" onclick="openTab('tab-quiz', this)">✅ Quiz Mode</button>
+  </div>
+
+  <!-- TAB 1: CALCULATORS -->
+  <div id="tab-calcs" class="tab-panel active">
+    <div class="sub-tabs">
+      <button class="sub-btn active" onclick="openCalc('calc-vanc', this)">1. Vancomycin (All Modalities + IP)</button>
+      <button class="sub-btn" onclick="openCalc('calc-ag', this)">2. Aminoglycosides</button>
+      <button class="sub-btn" onclick="openCalc('calc-phe', this)">3. Phenytoin</button>
+      <button class="sub-btn" onclick="openCalc('calc-dig', this)">4. Digoxin (+ K⁺)</button>
+      <button class="sub-btn" onclick="openCalc('calc-theo', this)">5. Theophylline</button>
+      <button class="sub-btn" onclick="openCalc('calc-vpa', this)">6. Valproic Acid</button>
+    </div>
+
+    <!-- 1. VANCOMYCIN -->
+    <div id="calc-vanc" class="calc-section active">
+      <div class="card">
+        <div class="card-title">Vancomycin Calculator Suite (Intermittent, Continuous, Dialysis &amp; IP)</div>
+        <div class="card-sub">Loading dose uses <strong>Actual Body Weight (TBW)</strong> capped at <strong>3,000 mg (3 g)</strong> per PPUKM TDM Booklet 2017. Maintenance dose uses BMI-based CLCr weight rule.</div>
+        <div class="sub-tabs">
+          <button class="sub-btn active" onclick="openVancMode('vanc-int', this)">Intermittent IV</button>
+          <button class="sub-btn" onclick="openVancMode('vanc-ci', this)">Continuous Infusion (CI)</button>
+          <button class="sub-btn" onclick="openVancMode('vanc-dial', this)">Dialysis (IHD/CRRT/SLED/PD)</button>
+          <button class="sub-btn" onclick="openVancMode('vanc-ip', this)">4. IP Vancomycin (PD Peritonitis)</button>
+        </div>
+
+        <!-- Vanc Intermittent -->
+        <div id="vanc-int" class="vanc-mode">
+          <div class="form-grid">
+            <div class="field"><label>Indication / Target</label>
+              <select id="v-ind" onchange="calcVancInt()">
+                <option value="severe">Severe / MRSA (LD 25–30 mg/kg; Trough 15–20 / AUC 400–600)</option>
+                <option value="std">Standard / Non-severe (LD 20–25 mg/kg; Trough 10–15)</option>
+              </select>
+            </div>
+            <div class="field"><label>LD Dose (mg/kg TBW)</label><input type="number" id="v-ld-mgkg" value="25" min="15" max="35" oninput="calcVancInt()"></div>
+            <div class="field"><label>MD Dose (mg/kg)</label><input type="number" id="v-md-mgkg" value="15" min="10" max="20" oninput="calcVancInt()"></div>
+          </div>
+          <div id="vanc-int-out"></div>
+          <div class="alert-box alert-info" style="margin-top:12px;">
+            <span>💡</span>
+            <div><strong>Why Actual Body Weight (TBW) for Vancomycin Loading Dose? (PPUKM 2017)</strong><br>
+              Vancomycin distributes into both total body water and to some extent adipose tissue (Vd increases with TBW, ~0.6–0.7 L/kg). Using TBW achieves rapid therapeutic concentrations on Day 1 in obese/critically ill patients. Cap the single loading dose at <strong>3,000 mg (3 g)</strong> to minimize infusion reactions (red man syndrome) and nephrotoxicity.</div>
+          </div>
+        </div>
+
+        <!-- Vanc Continuous Infusion -->
+        <div id="vanc-ci" class="vanc-mode" style="display:none;">
+          <div class="form-grid">
+            <div class="field"><label>Target Css (mg/L)</label><input type="number" id="v-ci-css" value="20" min="15" max="25" oninput="calcVancCI()"></div>
+            <div class="field"><label>Measured Css (mg/L)</label><input type="number" id="v-ci-meas" value="18" min="1" max="80" step="0.5" oninput="calcVancCI()"></div>
+            <div class="field"><label>Current Rate (mg/24h)</label><input type="number" id="v-ci-rate" value="2000" min="250" max="6000" step="250" oninput="calcVancCI()"></div>
+          </div>
+          <div id="vanc-ci-out"></div>
+        </div>
+
+        <!-- Vanc Dialysis -->
+        <div id="vanc-dial" class="vanc-mode" style="display:none;">
+          <div class="form-grid">
+            <div class="field"><label>Dialysis Modality</label>
+              <select id="v-dial-mod" onchange="calcVancDial()">
+                <option value="ihd">Intermittent Hemodialysis (IHD)</option>
+                <option value="crrt">CRRT (CVVHDF / CVVH)</option>
+                <option value="sled">SLED / PIRRT</option>
+                <option value="pd">Peritoneal Dialysis (Systemic IV)</option>
+              </select>
+            </div>
+            <div class="field"><label>Pre-Dialysis Level (mg/L)</label><input type="number" id="v-dial-lvl" value="16" min="1" max="60" step="0.5" oninput="calcVancDial()"></div>
+          </div>
+          <div id="vanc-dial-out"></div>
+        </div>
+
+        <!-- Vanc IP -->
+        <div id="vanc-ip" class="vanc-mode" style="display:none;">
+          <div class="form-grid">
+            <div class="field"><label>IP Regimen</label>
+              <select id="v-ip-mode" onchange="calcVancIP()">
+                <option value="int">Intermittent IP (15–30 mg/kg q5–7d)</option>
+                <option value="cont">Continuous IP (LD 1000 mg/L; MD 25 mg/L per bag)</option>
+              </select>
+            </div>
+            <div class="field"><label>Dialysate Bag Volume (L)</label>
+              <select id="v-ip-vol" onchange="calcVancIP()">
+                <option value="2">2.0 L</option>
+                <option value="1.5">1.5 L</option>
+                <option value="2.5">2.5 L</option>
+              </select>
+            </div>
+            <div class="field"><label>Exchanges / Day</label><input type="number" id="v-ip-ex" value="4" min="1" max="8" oninput="calcVancIP()"></div>
+            <div class="field"><label>Residual Renal Function (RRF)?</label>
+              <select id="v-ip-rrf" onchange="calcVancIP()">
+                <option value="no">No / Anuric (&lt;100 mL/day)</option>
+                <option value="yes">Yes (Urine &gt;100 mL/day — +25% dose)</option>
+              </select>
+            </div>
+            <div class="field"><label>Serum Level Day 3–5 (mg/L)</label><input type="number" id="v-ip-lvl" value="14" min="1" max="60" step="0.5" oninput="calcVancIP()"></div>
+          </div>
+          <div id="vanc-ip-out"></div>
+          <button class="btn btn-outline" style="margin-top:10px;" onclick="copyIPOrder()">📋 Copy IP Vancomycin Order Summary</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. AMINOGLYCOSIDES -->
+    <div id="calc-ag" class="calc-section">
+      <div class="card">
+        <div class="card-title">Aminoglycosides — Gentamicin &amp; Amikacin (OD / Extended-Interval)</div>
+        <div class="card-sub">Use IBW (or DW if &gt;125% IBW). Avoid extended-interval OD dosing in severe renal impairment (CLCr &lt;30), pregnancy, or endocarditis synergy.</div>
+        <div class="form-grid">
+          <div class="field"><label>Drug</label><select id="ag-drug" onchange="calcAG()"><option value="gent">Gentamicin (5–7 mg/kg)</option><option value="amik">Amikacin (15 mg/kg)</option></select></div>
+          <div class="field"><label>Indication</label><select id="ag-ind" onchange="calcAG()"><option value="std">Standard Gram-negative (OD)</option><option value="syn">Endocarditis Synergy (1 mg/kg q8h)</option></select></div>
+        </div>
+        <div id="ag-out"></div>
+      </div>
+    </div>
+
+    <!-- 3. PHENYTOIN -->
+    <div id="calc-phe" class="calc-section">
+      <div class="card">
+        <div class="card-title">Phenytoin — Albumin Correction (Winter-Tozer) &amp; Loading</div>
+        <div class="card-sub">Corrected level = Measured / [(0.2 × Albumin g/dL) + 0.1]. (If CLCr &lt;10 mL/min, use 0.1 × Albumin + 0.1).</div>
+        <div class="form-grid">
+          <div class="field"><label>Measured Total Level (mg/L)</label><input type="number" id="phe-lvl" value="10" min="0.5" max="60" step="0.5" oninput="calcPhe()"></div>
+          <div class="field"><label>Severe Renal Failure (CLCr &lt;10)?</label><select id="phe-esrd" onchange="calcPhe()"><option value="no">No (0.2 factor)</option><option value="yes">Yes (0.1 factor)</option></select></div>
+        </div>
+        <div id="phe-out"></div>
+      </div>
+    </div>
+
+    <!-- 4. DIGOXIN -->
+    <div id="calc-dig" class="calc-section">
+      <div class="card">
+        <div class="card-title">Digoxin — Digitalization Loading &amp; Maintenance</div>
+        <div class="card-sub">Uses IBW in obese patients (poor adipose distribution). Target: 0.5–0.9 µg/L (HF) or 0.8–2.0 µg/L (AF).</div>
+        <div class="form-grid">
+          <div class="field"><label>Indication</label><select id="dig-ind" onchange="calcDig()"><option value="hf">Heart Failure (0.5–0.9 µg/L)</option><option value="af">Atrial Fibrillation (0.8–2.0 µg/L)</option></select></div>
+          <div class="field"><label>Route</label><select id="dig-route" onchange="calcDig()"><option value="po">PO (F = 0.7)</option><option value="iv">IV (F = 1.0)</option></select></div>
+          <div class="field"><label>Current Dose (µg/day)</label><input type="number" id="dig-cur-dose" value="125" min="0" max="1000" step="62.5" oninput="calcDig()"></div>
+          <div class="field"><label>Measured Level (µg/L)</label><input type="number" id="dig-meas" value="1.4" min="0.1" max="8" step="0.1" oninput="calcDig()"></div>
+          <div class="field"><label>Serum K⁺ (mmol/L)</label><input type="number" id="dig-k" value="4.2" min="1.5" max="8.0" step="0.1" oninput="calcDig()"></div>
+        </div>
+        <div class="alert-box alert-info">
+          <span>🧪</span>
+          <div>
+            <strong>Electrolyte Sampling with Digoxin TDM:</strong> Always check <strong>Serum Potassium (K⁺)</strong> alongside Digoxin levels (target <strong>4.0–5.0 mmol/L</strong> in HF/arrhythmias; avoid K⁺ &lt;3.5 mmol/L).
+            <br>Also monitor <strong>Magnesium (Mg²⁺)</strong> and <strong>Calcium (Ca²⁺)</strong>—hypokalemia and hypomagnesemia markedly increase myocardial sensitivity to digoxin toxicity <em>even at therapeutic serum digoxin concentrations</em>. Conversely, <strong>acute hyperkalemia (K⁺ &gt;5.0–5.5 mmol/L)</strong> is a hallmark marker of acute digoxin toxicity.
+          </div>
+        </div>
+        <div id="dig-k-status"></div>
+        <div id="dig-out"></div>
+      </div>
+    </div>
+
+    <!-- 5. THEOPHYLLINE -->
+    <div id="calc-theo" class="calc-section">
+      <div class="card">
+        <div class="card-title">Theophylline / Aminophylline Calculator</div>
+        <div class="card-sub">Uses IBW in obese patients. Salt factor S = 0.8 for Aminophylline. Target: 10–20 mg/L (or 5–15 mg/L in COPD/asthma).</div>
+        <div class="form-grid">
+          <div class="field"><label>Agent</label><select id="theo-agent" onchange="calcTheo()"><option value="amino">Aminophylline IV (S = 0.8)</option><option value="theo">Theophylline PO (S = 1.0)</option></select></div>
+          <div class="field"><label>Prior Theophylline Exposure?</label><select id="theo-prior" onchange="calcTheo()"><option value="no">No (full LD 5–6 mg/kg)</option><option value="yes">Yes (check level / half LD)</option></select></div>
+        </div>
+        <div id="theo-out"></div>
+      </div>
+    </div>
+
+    <!-- 6. VALPROIC ACID -->
+    <div id="calc-vpa" class="calc-section">
+      <div class="card">
+        <div class="card-title">Valproic Acid — Free Level &amp; Dosing Reference</div>
+        <div class="card-sub">Target total trough: 50–100 mg/L (epilepsy) or 50–125 mg/L (bipolar). High protein binding (~90%)—saturable at high concentrations or low albumin.</div>
+        <div class="form-grid">
+          <div class="field"><label>Measured Total VPA (mg/L)</label><input type="number" id="vpa-lvl" value="85" min="5" max="400" oninput="calcVPA()"></div>
+        </div>
+        <div id="vpa-out"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ALL TDM DRUGS -->
+  <div id="tab-drugs" class="tab-panel">
+    <div class="card">
+      <div class="form-grid">
+        <div class="field"><label>Search Drug</label><input type="text" id="drug-search" placeholder="Search vancomycin, digoxin, lithium..." oninput="renderDrugs()"></div>
+        <div class="field"><label>Class Filter</label>
+          <select id="drug-cls" onchange="renderDrugs()">
+            <option value="all">All Classes</option>
+            <option value="Antibiotic">Antibiotic</option>
+            <option value="Antiepileptic">Antiepileptic</option>
+            <option value="Cardiac/Respiratory">Cardiac/Respiratory</option>
+            <option value="Immunosuppressant">Immunosuppressant</option>
+            <option value="Psychiatry">Psychiatry</option>
+          </select>
+        </div>
+      </div>
+      <div class="drug-grid" id="drug-grid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: BODY WEIGHT RULES (PPUKM 2017) -->
+  <div id="tab-bw" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Body Weight Rules — PPUKM TDM Booklet 2017</div>
+      <div class="card-sub">Use IBW in most cases. If obese (&gt;125% IBW), may use Dosing Weight (DW) depending on drug PK properties.</div>
+      <div class="alert-box alert-info">
+        <span>📐</span>
+        <div>
+          <strong>IBW (kg)</strong> = [({Ht − 152 cm} / 2.5) × 2.3] + <strong>50</strong> (male) or <strong>45</strong> (female)<br>
+          <strong>Dosing Weight / AdjBW (kg)</strong> = IBW + 0.4 × (TBW − IBW) <em>(if obese &gt;125% IBW)</em>
+        </div>
+      </div>
+      <div class="card-title" style="font-size:0.95rem; margin-top:14px;">BMI-Based Weight Selection for CLCr (Cockcroft-Gault)</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>BMI Category</th><th>Weight Used for CLCr</th><th>Your Current Status</th></tr></thead>
+          <tbody>
+            <tr id="bmi-row-1"><td>BMI &lt; 25 kg/m²</td><td>Actual Body Weight (TBW)</td><td id="bmi-st-1">—</td></tr>
+            <tr id="bmi-row-2"><td>BMI 25 – &lt; 30 kg/m²</td><td>Ideal Body Weight (IBW)</td><td id="bmi-st-2">—</td></tr>
+            <tr id="bmi-row-3"><td>BMI ≥ 30 kg/m²</td><td>Adjusted / Dosing Weight (AdjBW)</td><td id="bmi-st-3">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: ANTIDOTES & TOXICOLOGY -->
+  <div id="tab-tox" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Paracetamol (Acetaminophen) — NAC 2-Bag / 3-Bag Calculator</div>
+      <div class="form-grid">
+        <div class="field"><label>Protocol</label><select id="nac-proto" onchange="calcNAC()"><option value="2bag">2-Bag Protocol (200 mg/kg over 4h → 100 mg/kg over 16h)</option><option value="3bag">3-Bag Protocol (150 → 50 → 100 mg/kg)</option></select></div>
+        <div class="field"><label>Patient Weight (max 110 kg for calc)</label><input type="number" id="nac-wt" value="70" min="3" max="150" oninput="calcNAC()"></div>
+      </div>
+      <div id="nac-out"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Valproic Acid Toxicity — L-Carnitine Reference</div>
+      <div class="card-sub">Indicated for hyperammonemia, coma, cerebral edema, or hepatotoxicity.</div>
+      <div id="lcarn-out"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Digoxin Toxicity — Digoxin-Specific Fab (Digibind) Vial Calculator</div>
+      <div class="card-sub">1 vial (40 mg Fab) binds ~0.5 mg digoxin. Indicated for life-threatening arrhythmias, K⁺ &gt;5.0–5.5 mmol/L (acute), or end-organ dysfunction.</div>
+      <div class="form-grid">
+        <div class="field"><label>Calculation Basis</label>
+          <select id="fab-mode" onchange="calcDigibind()">
+            <option value="lvl">Steady-State Serum Level (µg/L)</option>
+            <option value="ing">Known Acute Ingestion (mg)</option>
+          </select>
+        </div>
+        <div class="field"><label id="fab-lbl">Measured Digoxin Level (µg/L)</label><input type="number" id="fab-val" value="4.5" min="0.5" max="100" step="0.5" oninput="calcDigibind()"></div>
+      </div>
+      <div id="fab-out"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Complete TDM Drug Antidote &amp; Toxicity Rescue Matrix</div>
+      <div class="card-sub">Quick reference for antidotes, extracorporeal removal, and supportive rescue across all TDM drugs.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>TDM Drug</th><th>Specific Antidote / Rescue</th><th>Key Indication &amp; Management Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Digoxin</strong></td><td><strong>Digoxin-Specific Fab (Digibind / DigiFab)</strong></td><td>Life-threatening arrhythmia, acute K⁺ &gt;5.0–5.5 mmol/L, hemodynamic instability. Correct hypokalemia/hypomagnesemia. <em>Do not recheck total digoxin level after Fab (falsely elevated).</em></td></tr>
+            <tr><td><strong>Paracetamol</strong></td><td><strong>N-Acetylcysteine (NAC)</strong></td><td>2-bag (200 mg/kg/4h → 100 mg/kg/16h) or 3-bag IV protocol based on Rumack-Matthew nomogram / hepatotoxicity.</td></tr>
+            <tr><td><strong>Valproic Acid</strong></td><td><strong>L-Carnitine IV</strong> (± Hemodialysis)</td><td>Hyperammonemia, coma, hepatotoxicity, cerebral edema. Consider HD if level &gt;900–1000 mg/L, shock, or severe acidosis.</td></tr>
+            <tr><td><strong>Theophylline</strong></td><td><strong>Activated Charcoal (MDAC)</strong> / <strong>Esmolol or Propranolol</strong></td><td>Beta-blockers for tachyarrhythmias/hypotension; benzodiazepines for seizures; <strong>hemodialysis</strong> for severe toxicity (&gt;80–100 mg/L acute, &gt;40–60 mg/L chronic).</td></tr>
+            <tr><td><strong>Lithium</strong></td><td><strong>0.9% NaCl IV</strong> / <strong>Hemodialysis</strong></td><td>No specific antidote. Vigorous hydration for mild-moderate toxicity. <strong>HD</strong> if level &gt;4.0 mmol/L (any) or &gt;2.5 mmol/L with severe neurotoxicity/AKI.</td></tr>
+            <tr><td><strong>Phenytoin</strong></td><td><strong>Activated Charcoal</strong> / Supportive Care</td><td>No specific antidote. Benzodiazepines for seizures; cardiac monitoring (IV hypotension/arrhythmia); correct hypoalbuminemia. MDAC may enhance elimination.</td></tr>
+            <tr><td><strong>Carbamazepine</strong></td><td><strong>Multiple-Dose Activated Charcoal (MDAC)</strong></td><td>No specific antidote. Benzodiazepines for seizures, sodium bicarbonate for QRS widening; consider HD/hemoperfusion for refractory toxicity.</td></tr>
+            <tr><td><strong>Vancomycin</strong></td><td><strong>Supportive Care</strong> / <strong>Hemodialysis</strong> (high-flux)</td><td>No specific antidote. Stop drug, hydrate, monitor SCr. High-flux HD removes vancomycin in severe overdose/anuric AKI. Antihistamines + slow infusion for Red Man Syndrome.</td></tr>
+            <tr><td><strong>Aminoglycosides</strong></td><td><strong>Supportive Care</strong> / <strong>Hemodialysis</strong></td><td>No specific antidote. Stop drug, maintain hydration; HD removes drug in severe overdose with renal failure. Monitor renal &amp; vestibular/auditory function.</td></tr>
+            <tr><td><strong>Tacrolimus / CsA</strong></td><td><strong>Supportive Care</strong> (Phenytoin rarely)</td><td>No specific antidote (not dialyzable due to high protein binding). Hold dose, manage HTN, hyperkalemia, hypomagnesemia, and seizures.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: FLASHCARDS -->
+  <div id="tab-fc" class="tab-panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="card-title">Active-Recall Flashcards</div>
+        <div id="fc-counter" style="font-size:0.82rem; font-weight:600; color:var(--muted);">Card 1 of 10</div>
+      </div>
+      <div class="flashcard-wrap">
+        <div class="flashcard" id="fc-card" onclick="flipCard()">
+          <div class="fc-cat" id="fc-cat"></div>
+          <div class="fc-text" id="fc-text"></div>
+          <div class="fc-hint" id="fc-hint">Tap card to reveal answer</div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:8px; margin-top:12px;">
+        <button class="btn btn-outline" onclick="prevCard()">← Prev</button>
+        <button class="btn btn-primary" onclick="flipCard()">Flip Card</button>
+        <button class="btn btn-outline" onclick="nextCard()">Next →</button>
+        <button class="btn btn-accent" onclick="shuffleCards()">🔀 Shuffle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: QUIZ MODE -->
+  <div id="tab-quiz" class="tab-panel">
+    <div class="card">
+      <div class="card-title">TDM Knowledge Quiz</div>
+      <div class="card-sub" id="quiz-progress">Question 1 of 6</div>
+      <div id="quiz-q" style="font-weight:700; font-size:1rem; margin:12px 0;"></div>
+      <div id="quiz-opts"></div>
+      <div id="quiz-fb" style="margin-top:10px;"></div>
+      <div style="margin-top:14px; display:flex; gap:8px;">
+        <button class="btn btn-primary" id="quiz-next-btn" onclick="nextQuiz()" style="display:none;">Next Question →</button>
+        <button class="btn btn-outline" onclick="resetQuiz()">Restart Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DRUG MODAL -->
+<div class="modal-bg" id="drug-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 id="mod-name" style="font-size:1.2rem; color:var(--primary);"></h2>
+      <button class="btn btn-outline" onclick="document.getElementById('drug-modal').classList.remove('open')">✕</button>
+    </div>
+    <div id="mod-body" style="font-size:0.88rem; line-height:1.6;"></div>
+  </div>
+</div>
+
+<div class="copy-toast" id="copy-toast">Order summary copied to clipboard!</div>
+
+<script>
+  let ageGroup = 'adult';
+  let curPt = { sex:'M', age:55, wt:72, ht:170, scr:90, alb:38, bmi:24.9, ibw:66.6, dw:68.8, clcr:75 };
+
+  const DRUGS = [
+    { id:1, name:"Vancomycin", cls:"Antibiotic", abw:true, wtRule:"LD: TBW (cap 3 g) | CLCr: BMI-based", target:"AUC/MIC 400–600 | Trough 15–20 mg/L (severe) or 10–15 mg/L", sampling:"Trough ≤30 min pre-4th dose (or steady-state Css for CI).", pearls:"PPUKM 2017: Loading dose always TBW capped at 3 g. IP Vancomycin for PD peritonitis: 15–30 mg/kg q5–7d (intermittent) or 25 mg/L per bag (continuous)." },
+    { id:2, name:"Gentamicin", cls:"Antibiotic", abw:false, wtRule:"IBW (or DW if >125% IBW)", target:"OD Peak >10x MIC; Trough <1 mg/L | Synergy Peak 3–5, Trough <1", sampling:"OD: 6–14 hr post-dose (Hartford nomogram) or trough.", pearls:"Poor adipose penetration. Reduce/avoid OD dosing if CLCr <30 mL/min." },
+    { id:3, name:"Amikacin", cls:"Antibiotic", abw:false, wtRule:"IBW (or DW if >125% IBW)", target:"Peak 20–30 mg/L (conv) | Trough <5–8 mg/L", sampling:"30 min post-infusion peak; pre-dose trough.", pearls:"Use IBW/DW. Monitor renal function and ototoxicity." },
+    { id:4, name:"Phenytoin", cls:"Antiepileptic", abw:false, wtRule:"LD: TBW (max 1.5–2 g) | MD: IBW", target:"Total: 10–20 mg/L | Free: 1–2 mg/L", sampling:"Trough at steady state (5–7 days) or 1–2 hr post-IV load.", pearls:"Always correct for hypoalbuminemia using Winter-Tozer equation." },
+    { id:5, name:"Valproic Acid", cls:"Antiepileptic", abw:false, wtRule:"TBW / IBW", target:"50–100 mg/L (epilepsy) | 50–125 mg/L (bipolar)", sampling:"Pre-dose trough at steady state (2–4 days).", pearls:"Highly protein bound (~90%). Check ammonia if encephalopathic." },
+    { id:6, name:"Carbamazepine", cls:"Antiepileptic", abw:false, wtRule:"TBW / IBW", target:"4–12 mg/L", sampling:"Pre-dose trough after autoinduction (2–4 weeks).", pearls:"Autoinduces CYP3A4 over 2–4 weeks." },
+    { id:7, name:"Theophylline", cls:"Cardiac/Respiratory", abw:false, wtRule:"IBW (Obesity)", target:"10–20 mg/L (5–15 mg/L COPD)", sampling:"IV CI: 12–24 hr; PO SR: trough.", pearls:"Aminophylline salt factor S = 0.8. Smoking induces clearance." },
+    { id:8, name:"Digoxin", cls:"Cardiac/Respiratory", abw:false, wtRule:"IBW (Obesity)", target:"HF: 0.5–0.9 µg/L | AF: 0.8–2.0 µg/L", sampling:"Digoxin: ≥6–8 hr post-dose (post-distribution). Always co-sample Serum K⁺ (plus Mg²⁺, Ca²⁺, and SCr).", pearls:"Poor adipose distribution. Hypokalemia (K⁺ <3.5 mmol/L) and hypomagnesemia increase toxicity risk even at therapeutic levels. Hyperkalemia indicates acute toxicity. Maintain K⁺ ≥4.0 mmol/L." },
+    { id:9, name:"Lithium", cls:"Psychiatry", abw:false, wtRule:"IBW / TBW", target:"0.6–1.2 mmol/L (0.6–0.8 maintenance)", sampling:"Exactly 12 hr post-evening dose.", pearls:"Narrow therapeutic index. NSAIDs, ACEi, and thiazides increase levels." },
+    { id:10, name:"Tacrolimus", cls:"Immunosuppressant", abw:false, wtRule:"IBW / TBW", target:"5–15 µg/L (transplant/time dependent)", sampling:"12 hr trough (C0) pre-dose.", pearls:"CYP3A4 substrate. Monitor SCr, K⁺, Mg²⁺, glucose." }
+  ];
+
+  const FLASHCARDS = [
+    { cat:"PPUKM 2017", q:"What is the adult IBW formula in the PPUKM TDM Booklet 2017?", a:"IBW (kg) = [({Ht − 152 cm} / 2.5) × 2.3] + 50 (male) or 45 (female)." },
+    { cat:"PPUKM 2017", q:"When is Dosing Weight (DW / AdjBW) used according to PPUKM 2017?", a:"When the patient is obese (>125% IBW), using DW = IBW + 0.4 × (TBW − IBW) depending on drug PK." },
+    { cat:"Vancomycin", q:"Which weight is used for Vancomycin Loading Dose and what is the maximum cap?", a:"Always Actual Body Weight (TBW), capped at 3,000 mg (3 g) per single loading dose." },
+    { cat:"Vancomycin", q:"What is the BMI-based weight selection rule for CLCr (Cockcroft-Gault)?", a:"BMI <25: Actual BW (TBW) | BMI 25–<30: IBW | BMI ≥30: AdjBW / DW." },
+    { cat:"IP Vancomycin", q:"What is the standard intermittent IP Vancomycin dose for PD peritonitis?", a:"15–30 mg/kg IP every 5–7 days (minimum 6-hour dwell), with +25% dose if Residual Renal Function (RRF) is present." },
+    { cat:"Digoxin", q:"Why must Digoxin levels be drawn ≥6–8 hours post-dose, and which electrolytes should be co-sampled?", a:"Wait ≥6–8 hr post-dose to allow complete tissue distribution. Always co-sample Serum Potassium (K⁺), plus Mg²⁺ and Ca²⁺: hypokalemia/hypomagnesemia precipitate toxicity even at normal digoxin levels, while hyperkalemia signals acute toxicity." },
+    { cat:"Phenytoin", q:"How do you correct total Phenytoin level for hypoalbuminemia?", a:"Winter-Tozer: Corrected = Measured / [(0.2 × Albumin g/dL) + 0.1]. Use 0.1 factor if CLCr <10 mL/min." },
+    { cat:"Aminoglycosides", q:"Which body weight is used for Gentamicin/Amikacin dosing in obese patients?", a:"IBW, or DW/AdjBW if patient weight is >125% IBW." },
+    { cat:"Theophylline", q:"What is the salt factor (S) for IV Aminophylline?", a:"S = 0.8 (i.e., 100 mg aminophylline ≈ 80 mg theophylline)." },
+    { cat:"Lithium", q:"When must a Lithium level be drawn?", a:"12 hours post-dose (pre-morning dose) at steady state." }
+  ];
+
+  const QUIZ = [
+    { q:"Per PPUKM TDM Booklet 2017, what is the maximum single Vancomycin loading dose cap?", opts:["2,000 mg (2 g)","2,500 mg (2.5 g)","3,000 mg (3 g)","4,000 mg (4 g)"], ans:2, exp:"Vancomycin LD uses TBW capped at 3,000 mg (3 g) to reduce infusion reactions and nephrotoxicity." },
+    { q:"For a patient with BMI 32 kg/m², which weight is used for Cockcroft-Gault CLCr?", opts:["Actual BW (TBW)","Ideal BW (IBW)","Adjusted BW / Dosing Weight (DW)","Lean BW"], ans:2, exp:"BMI <25 = Actual BW; 25–<30 = IBW; ≥30 = AdjBW/DW." },
+    { q:"Which electrolyte abnormality markedly increases Digoxin toxicity even at therapeutic digoxin levels?", opts:["Hypernatremia","Hypokalemia (K⁺ <3.5 mmol/L)","Hyperkalemia","Hypercalcemia only"], ans:1, exp:"Hypokalemia (and hypomagnesemia) sensitize myocardium to digoxin; target K⁺ 4.0–5.0 mmol/L." },
+    { q:"What is the hallmark electrolyte finding in acute Digoxin toxicity?", opts:["Hypokalemia","Hyperkalemia (K⁺ >5.0–5.5 mmol/L)","Hypocalcemia","Hypermagnesemia"], ans:1, exp:"Acute Na⁺/K⁺-ATPase inhibition causes extracellular K⁺ shift and hyperkalemia." },
+    { q:"What is the recommended dwell time for intermittent IP Vancomycin in PD peritonitis?", opts:["1 hour","2 hours","4 hours","≥6 hours"], ans:3, exp:"A ≥6-hour dwell ensures adequate systemic absorption and peritoneal equilibration." },
+    { q:"When is the Winter-Tozer factor changed from 0.2 to 0.1 for Phenytoin?", opts:["Albumin <25 g/L","CLCr <10 mL/min","Age >65 years","BMI ≥30"], ans:1, exp:"In severe renal failure (CLCr <10 mL/min), use [(0.1 × Albumin g/dL) + 0.1]." }
+  ];
+
+  let fcIdx = 0, fcFlipped = false, qIdx = 0, qScore = 0, qAnswered = false;
+
+  function openTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function openCalc(id, btn) {
+    document.querySelectorAll('.calc-section').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('#tab-calcs > .sub-tabs .sub-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function openVancMode(id, btn) {
+    document.querySelectorAll('.vanc-mode').forEach(p => p.style.display = 'none');
+    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).style.display = 'block';
+    btn.classList.add('active');
+  }
+  function setAgeGroup(g, btn) {
+    ageGroup = g;
+    document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const lbl = document.getElementById('lbl-age');
+    const ageEl = document.getElementById('pt-age');
+    const wtEl = document.getElementById('pt-wt');
+    const htEl = document.getElementById('pt-ht');
+    if (g === 'adult') { lbl.textContent = 'Age (years)'; ageEl.value = 55; wtEl.value = 72; htEl.value = 170; }
+    if (g === 'peds') { lbl.textContent = 'Age (years)'; ageEl.value = 6; wtEl.value = 20; htEl.value = 115; }
+    if (g === 'neo') { lbl.textContent = 'Postnatal Age (days)'; ageEl.value = 10; wtEl.value = 2.8; htEl.value = 48; }
+    recalcAll();
+  }
+
+  function recalcAll() {
+    const sex = document.getElementById('pt-sex').value;
+    const age = parseFloat(document.getElementById('pt-age').value) || 0;
+    const wt = parseFloat(document.getElementById('pt-wt').value) || 1;
+    const ht = parseFloat(document.getElementById('pt-ht').value) || 100;
+    const scr = parseFloat(document.getElementById('pt-scr').value) || 80;
+    const alb = parseFloat(document.getElementById('pt-alb').value) || 38;
+
+    const bmi = wt / Math.pow(ht / 100, 2);
+    // PPUKM 2017 IBW formula
+    let ibw = ((ht - 152) / 2.5) * 2.3 + (sex === 'M' ? 50 : 45);
+    if (ageGroup !== 'adult' || ibw < 1) ibw = wt;
+    const pctIbw = (wt / ibw) * 100;
+    const dw = pctIbw > 125 ? ibw + 0.4 * (wt - ibw) : ibw;
+
+    let clcr = 0, clcrWtLabel = '';
+    if (ageGroup === 'adult') {
+      let wtUsed = wt;
+      if (bmi < 25) { wtUsed = wt; clcrWtLabel = 'TBW (BMI <25)'; }
+      else if (bmi < 30) { wtUsed = ibw; clcrWtLabel = 'IBW (BMI 25–<30)'; }
+      else { wtUsed = dw; clcrWtLabel = 'AdjBW/DW (BMI ≥30)'; }
+      const sexF = sex === 'F' ? 0.85 : 1.0;
+      clcr = ((140 - age) * wtUsed * sexF) / (0.814 * scr);
+    } else {
+      // Bedside Schwartz (SCr in mg/dL = scr / 88.4)
+      const k = ageGroup === 'neo' ? 0.33 : 0.413;
+      clcr = (k * ht) / (scr / 88.4);
+      clcrWtLabel = ageGroup === 'neo' ? 'Schwartz (k=0.33)' : 'Bedside Schwartz';
+    }
+
+    curPt = { sex, age, wt, ht, scr, alb, bmi, ibw, pctIbw, dw, clcr };
+
+    document.getElementById('m-bmi').textContent = bmi.toFixed(1) + ' kg/m²';
+    document.getElementById('m-bmi-cat').textContent = bmi < 25 ? 'Normal / Under' : (bmi < 30 ? 'Overweight' : 'Obese');
+    document.getElementById('m-ibw').textContent = ibw.toFixed(1) + ' kg';
+    document.getElementById('m-pct-ibw').textContent = pctIbw.toFixed(0) + '% of IBW' + (pctIbw > 125 ? ' (>125% Obese)' : '');
+    document.getElementById('m-dw').textContent = dw.toFixed(1) + ' kg';
+    document.getElementById('m-dw-note').textContent = pctIbw > 125 ? 'IBW + 0.4(TBW−IBW)' : 'Use IBW (≤125%)';
+    document.getElementById('m-clcr').textContent = Math.max(0, clcr).toFixed(1) + ' mL/min';
+    document.getElementById('m-clcr-wt').textContent = clcrWtLabel;
+
+    // Highlight BMI table rows
+    ['bmi-row-1','bmi-row-2','bmi-row-3'].forEach(r => document.getElementById(r)?.classList.remove('highlight-row'));
+    ['bmi-st-1','bmi-st-2','bmi-st-3'].forEach(s => { const el = document.getElementById(s); if(el) el.textContent = '—'; });
+    if (bmi < 25) { document.getElementById('bmi-row-1')?.classList.add('highlight-row'); document.getElementById('bmi-st-1').textContent = '✅ Active'; }
+    else if (bmi < 30) { document.getElementById('bmi-row-2')?.classList.add('highlight-row'); document.getElementById('bmi-st-2').textContent = '✅ Active'; }
+    else { document.getElementById('bmi-row-3')?.classList.add('highlight-row'); document.getElementById('bmi-st-3').textContent = '✅ Active'; }
+
+    calcVancInt(); calcVancCI(); calcVancDial(); calcVancIP();
+    calcAG(); calcPhe(); calcDig(); calcTheo(); calcVPA(); calcNAC(); calcDigibind();
+  }
+
+  function round250(v) { return Math.round(v / 250) * 250; }
+
+  function calcVancInt() {
+    const ldMgKg = parseFloat(document.getElementById('v-ld-mgkg').value) || 25;
+    const mdMgKg = parseFloat(document.getElementById('v-md-mgkg').value) || 15;
+    let rawLd = curPt.wt * ldMgKg;
+    let capped = false;
+    if (rawLd > 3000) { rawLd = 3000; capped = true; }
+    const ldFinal = ageGroup === 'adult' ? Math.min(3000, round250(rawLd)) : Math.round(rawLd);
+    const mdRaw = curPt.wt * mdMgKg;
+    const mdFinal = ageGroup === 'adult' ? Math.min(2000, Math.max(500, round250(mdRaw))) : Math.round(mdRaw);
+    let interval = 'q12h';
+    if (curPt.clcr >= 90) interval = 'q8–12h';
+    else if (curPt.clcr >= 50) interval = 'q12h';
+    else if (curPt.clcr >= 30) interval = 'q24h';
+    else if (curPt.clcr >= 15) interval = 'q24–48h';
+    else interval = 'Dose by level (q48–72h+)';
+
+    document.getElementById('vanc-int-out').innerHTML =
+      (capped ? '<div class="alert-box alert-warning"><span>⚠️</span><div><strong>Max Cap Applied:</strong> Calculated LD exceeded 3,000 mg (3 g). Capped at <strong>3,000 mg</strong> per PPUKM 2017.</div></div>' : '') +
+      '<div class="res-grid">' +
+      '<div class="res-box"><div class="res-label">Loading Dose (TBW)</div><div class="res-val">' + ldFinal + ' mg IV</div><div class="res-note">Based on ' + curPt.wt.toFixed(1) + ' kg TBW × ' + ldMgKg + ' mg/kg (cap 3 g)</div></div>' +
+      '<div class="res-box accent"><div class="res-label">Maintenance Dose</div><div class="res-val">' + mdFinal + ' mg IV ' + interval + '</div><div class="res-note">CLCr: ' + curPt.clcr.toFixed(1) + ' mL/min</div></div>' +
+      '<div class="res-box"><div class="res-label">Sampling Time</div><div class="res-val">Pre-4th dose</div><div class="res-note">Within 30 min prior to dose</div></div>' +
+      '</div>';
+  }
+
+  function calcVancCI() {
+    const css = parseFloat(document.getElementById('v-ci-css').value) || 20;
+    const meas = parseFloat(document.getElementById('v-ci-meas').value) || 20;
+    const rate = parseFloat(document.getElementById('v-ci-rate').value) || 2000;
+    const newRate = Math.round((rate * (css / meas)) / 100) * 100;
+    document.getElementById('vanc-ci-out').innerHTML =
+      '<div class="res-grid">' +
+      '<div class="res-box"><div class="res-label">Recommended Loading Dose</div><div class="res-val">' + Math.min(3000, round250(curPt.wt * 20)) + ' mg IV</div><div class="res-note">Over 2 hours prior to starting CI</div></div>' +
+      '<div class="res-box accent"><div class="res-label">Adjusted 24h Infusion</div><div class="res-val">' + newRate + ' mg / 24h</div><div class="res-note">≈ ' + (newRate/24).toFixed(0) + ' mg/hr (target Css ' + css + ' mg/L)</div></div>' +
+      '</div>';
+  }
+
+  function calcVancDial() {
+    const mod = document.getElementById('v-dial-mod').value;
+    const lvl = parseFloat(document.getElementById('v-dial-lvl').value) || 15;
+    let info = '';
+    if (mod === 'ihd') {
+      const ld = Math.min(3000, round250(curPt.wt * 25));
+      const action = lvl < 15 ? 'Redose 500–1,000 mg post-HD' : (lvl <= 20 ? 'Hold or 500 mg post-HD' : 'Hold dose & recheck');
+      info = '<div class="res-grid"><div class="res-box"><div class="res-label">IHD Loading Dose</div><div class="res-val">' + ld + ' mg IV</div><div class="res-note">TBW (cap 3 g)</div></div><div class="res-box accent"><div class="res-label">Level Action (' + lvl + ' mg/L)</div><div class="res-val">' + action + '</div><div class="res-note">Target pre-HD: 15–20 mg/L</div></div></div>';
+    } else if (mod === 'crrt') {
+      info = '<div class="res-grid"><div class="res-box"><div class="res-label">CRRT Loading Dose</div><div class="res-val">' + Math.min(3000, round250(curPt.wt * 25)) + ' mg IV</div></div><div class="res-box accent"><div class="res-label">Maintenance</div><div class="res-val">15 mg/kg q24h</div><div class="res-note">Or 7.5–10 mg/kg q12h; monitor at 24h</div></div></div>';
+    } else if (mod === 'sled') {
+      info = '<div class="res-grid"><div class="res-box"><div class="res-label">SLED Loading Dose</div><div class="res-val">' + Math.min(3000, round250(curPt.wt * 25)) + ' mg IV</div></div><div class="res-box accent"><div class="res-label">Maintenance</div><div class="res-val">15 mg/kg post-SLED</div><div class="res-note">Recheck level pre-next session</div></div></div>';
+    } else {
+      info = '<div class="res-grid"><div class="res-box"><div class="res-label">Systemic IV PD Dose</div><div class="res-val">15–20 mg/kg q5–7d</div></div><div class="res-box accent"><div class="res-label">Note</div><div class="res-val">Prefer IP for Peritonitis</div><div class="res-note">See tab 4. IP Vancomycin</div></div></div>';
+    }
+    document.getElementById('vanc-dial-out').innerHTML = info;
+  }
+
+  function calcVancIP() {
+    const mode = document.getElementById('v-ip-mode').value;
+    const vol = parseFloat(document.getElementById('v-ip-vol').value) || 2;
+    const ex = parseInt(document.getElementById('v-ip-ex').value) || 4;
+    const rrf = document.getElementById('v-ip-rrf').value === 'yes';
+    const lvl = parseFloat(document.getElementById('v-ip-lvl').value) || 14;
+    const rrfMult = rrf ? 1.25 : 1.0;
+
+    let html = '';
+    if (mode === 'int') {
+      const low = Math.round(curPt.wt * 15 * rrfMult);
+      const high = Math.min(3000, Math.round(curPt.wt * 30 * rrfMult));
+      const redose = lvl < 15 ? '✅ Redose now (serum level <15 mg/L)' : '⏳ Hold & recheck in 48h (level ≥15 mg/L)';
+      html = '<div class="res-grid">' +
+        '<div class="res-box"><div class="res-label">Intermittent IP Dose</div><div class="res-val">' + low + '–' + high + ' mg IP</div><div class="res-note">q5–7 days in ' + vol + ' L bag (≥6h dwell)</div></div>' +
+        '<div class="res-box accent"><div class="res-label">Redosing Check (' + lvl + ' mg/L)</div><div class="res-val" style="font-size:0.95rem;">' + redose + '</div><div class="res-note">Target serum level ≥15 mg/L</div></div>' +
+        '</div>';
+    } else {
+      const ld = Math.round(1000 * vol * rrfMult);
+      const md = Math.round(25 * vol * rrfMult);
+      html = '<div class="res-grid">' +
+        '<div class="res-box"><div class="res-label">Continuous IP Load</div><div class="res-val">' + ld + ' mg / ' + vol + ' L bag</div><div class="res-note">1000 mg/L in first exchange</div></div>' +
+        '<div class="res-box accent"><div class="res-label">Continuous IP Maint</div><div class="res-val">' + md + ' mg / ' + vol + ' L bag</div><div class="res-note">× ' + ex + ' exchanges/day (' + (md*ex) + ' mg/day)</div></div>' +
+        '</div>';
+    }
+    if (rrf) html += '<div class="alert-box alert-warning" style="margin-top:8px;"><span>⚠️</span><div><strong>RRF Present:</strong> Dose increased by +25% to compensate for residual renal clearance.</div></div>';
+    if (ageGroup !== 'adult') html += '<div class="alert-box alert-info" style="margin-top:8px;"><span>👶</span><div><strong>Pediatric/Neonate IP Note (Perit Dial Int 2021):</strong> Confirm bag volume in mL/m² BSA and adjust for automated PD (APD) short dwells.</div></div>';
+    document.getElementById('vanc-ip-out').innerHTML = html;
+  }
+
+  function copyIPOrder() {
+    const mode = document.getElementById('v-ip-mode').value;
+    const vol = document.getElementById('v-ip-vol').value;
+    const txt = 'IP Vancomycin Order (' + (mode==='int'?'Intermittent':'Continuous') + ') | Pt Wt: ' + curPt.wt + ' kg | Bag: ' + vol + ' L | Min 6h dwell | Monitor Day 3–5 serum level (target ≥15 mg/L).';
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+    const t = document.getElementById('copy-toast'); t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 2200);
+  }
+
+  function calcAG() {
+    const drug = document.getElementById('ag-drug').value;
+    const ind = document.getElementById('ag-ind').value;
+    const wt = curPt.pctIbw > 125 ? curPt.dw : curPt.ibw;
+    let dose = 0, label = '';
+    if (ind === 'syn') { dose = Math.round(wt * 1); label = 'q8h (Synergy)'; }
+    else if (drug === 'gent') { dose = Math.round(wt * 5); label = 'OD (5–7 mg/kg)'; }
+    else { dose = Math.round(wt * 15); label = 'OD (15 mg/kg)'; }
+    document.getElementById('ag-out').innerHTML =
+      '<div class="res-grid"><div class="res-box"><div class="res-label">Estimated Dose (' + (curPt.pctIbw>125?'DW':'IBW') + ' ' + wt.toFixed(1) + ' kg)</div><div class="res-val">' + dose + ' mg IV ' + label + '</div><div class="res-note">Check Hartford nomogram / trough &lt;1 mg/L</div></div></div>';
+  }
+
+  function calcPhe() {
+    const lvl = parseFloat(document.getElementById('phe-lvl').value) || 10;
+    const esrd = document.getElementById('phe-esrd').value === 'yes';
+    const albGdL = curPt.alb / 10;
+    const factor = esrd ? 0.1 : 0.2;
+    const corr = lvl / ((factor * albGdL) + 0.1);
+    const status = corr < 10 ? 'Subtherapeutic (<10)' : (corr <= 20 ? 'Therapeutic (10–20)' : 'Supratherapeutic (>20)');
+    document.getElementById('phe-out').innerHTML =
+      '<div class="res-grid">' +
+      '<div class="res-box"><div class="res-label">Corrected Phenytoin</div><div class="res-val">' + corr.toFixed(1) + ' mg/L</div><div class="res-note">' + status + ' | Albumin: ' + albGdL.toFixed(1) + ' g/dL</div></div>' +
+      '<div class="res-box accent"><div class="res-label">IV Loading Dose</div><div class="res-val">' + Math.min(1500, Math.round(curPt.wt * 18)) + ' mg IV</div><div class="res-note">15–20 mg/kg TBW (max rate 50 mg/min)</div></div>' +
+      '</div>';
+  }
+
+  function calcDig() {
+    const ind = document.getElementById('dig-ind').value;
+    const route = document.getElementById('dig-route').value;
+    const curDose = parseFloat(document.getElementById('dig-cur-dose').value) || 125;
+    const meas = parseFloat(document.getElementById('dig-meas').value) || 1.0;
+    const kEl = document.getElementById('dig-k');
+    const kStatusEl = document.getElementById('dig-k-status');
+    const k = kEl ? parseFloat(kEl.value) : NaN;
+
+    if (kStatusEl) {
+      if (isNaN(k)) kStatusEl.innerHTML = '';
+      else if (k < 3.5) kStatusEl.innerHTML = '<div class="alert-box alert-danger"><span>⚠️</span><div><strong>Hypokalemia (K⁺ ' + k.toFixed(1) + ' mmol/L):</strong> High risk of digoxin toxicity <em>even at therapeutic digoxin levels</em>. Replete K⁺ (and check Mg²⁺) urgently; target K⁺ 4.0–5.0 mmol/L.</div></div>';
+      else if (k < 4.0) kStatusEl.innerHTML = '<div class="alert-box alert-warning"><span>⚡</span><div><strong>Borderline-Low K⁺ (' + k.toFixed(1) + ' mmol/L):</strong> Below optimal target (4.0–5.0 mmol/L) for heart failure/arrhythmias. Consider supplementation and check Mg²⁺.</div></div>';
+      else if (k <= 5.0) kStatusEl.innerHTML = '<div class="alert-box alert-success"><span>✅</span><div><strong>Optimal K⁺ (' + k.toFixed(1) + ' mmol/L):</strong> Within target range (4.0–5.0 mmol/L). Continue routine monitoring of K⁺, Mg²⁺, Ca²⁺, and SCr.</div></div>';
+      else kStatusEl.innerHTML = '<div class="alert-box alert-danger"><span>🚨</span><div><strong>Hyperkalemia (K⁺ ' + k.toFixed(1) + ' mmol/L):</strong> Key hallmark of <strong>acute digoxin toxicity</strong> (Na⁺/K⁺-ATPase inhibition) or worsening renal function. Obtain urgent ECG, repeat Digoxin level, and assess for Digoxin-specific Fab fragments.</div></div>';
+    }
+
+    const target = ind === 'hf' ? 0.7 : 1.2;
+    const newDose = Math.round((curDose * (target / meas)) / 62.5) * 62.5;
+    const ldTot = Math.round(curPt.ibw * (route === 'po' ? 12 : 10));
+    document.getElementById('dig-out').innerHTML =
+      '<div class="res-grid">' +
+      '<div class="res-box"><div class="res-label">Total Digitalization Load</div><div class="res-val">' + ldTot + ' µg (' + route.toUpperCase() + ')</div><div class="res-note">Give 50% stat, then 25% q6–8h × 2</div></div>' +
+      '<div class="res-box accent"><div class="res-label">Est. Adjusted Maint Dose</div><div class="res-val">' + Math.max(62.5, newDose) + ' µg/day</div><div class="res-note">Linear adjustment to target ' + target + ' µg/L</div></div>' +
+      '</div>';
+  }
+
+  function calcTheo() {
+    const agent = document.getElementById('theo-agent').value;
+    const prior = document.getElementById('theo-prior').value;
+    const S = agent === 'amino' ? 0.8 : 1.0;
+    const ld = prior === 'no' ? Math.round((curPt.ibw * 5) / S) : Math.round((curPt.ibw * 2.5) / S);
+    document.getElementById('theo-out').innerHTML =
+      '<div class="res-grid"><div class="res-box"><div class="res-label">Loading Dose (' + (prior==='no'?'No Prior':'Prior Exposure') + ')</div><div class="res-val">' + ld + ' mg</div><div class="res-note">Based on IBW ' + curPt.ibw.toFixed(1) + ' kg, S=' + S + '</div></div></div>';
+  }
+
+  function calcVPA() {
+    const lvl = parseFloat(document.getElementById('vpa-lvl').value) || 85;
+    const status = lvl < 50 ? 'Subtherapeutic (<50)' : (lvl <= 100 ? 'Therapeutic (50–100)' : (lvl <= 125 ? 'High / Bipolar range' : 'Supratherapeutic (>125)'));
+    document.getElementById('vpa-out').innerHTML =
+      '<div class="res-grid"><div class="res-box"><div class="res-label">Interpretation</div><div class="res-val">' + status + '</div><div class="res-note">Check free VPA if hypoalbuminemic or uremic</div></div></div>';
+  }
+
+  function calcNAC() {
+    const proto = document.getElementById('nac-proto').value;
+    const wt = Math.min(110, parseFloat(document.getElementById('nac-wt').value) || 70);
+    if (proto === '2bag') {
+      document.getElementById('nac-out').innerHTML =
+        '<div class="res-grid">' +
+        '<div class="res-box"><div class="res-label">Bag 1 (200 mg/kg over 4h)</div><div class="res-val">' + Math.round(wt*200) + ' mg</div><div class="res-note">in 500 mL D5W over 4 hours</div></div>' +
+        '<div class="res-box accent"><div class="res-label">Bag 2 (100 mg/kg over 16h)</div><div class="res-val">' + Math.round(wt*100) + ' mg</div><div class="res-note">in 1000 mL D5W over 16 hours</div></div>' +
+        '</div>';
+    } else {
+      document.getElementById('nac-out').innerHTML =
+        '<div class="res-grid">' +
+        '<div class="res-box"><div class="res-label">Bag 1 (150 mg/kg / 1h)</div><div class="res-val">' + Math.round(wt*150) + ' mg</div></div>' +
+        '<div class="res-box"><div class="res-label">Bag 2 (50 mg/kg / 4h)</div><div class="res-val">' + Math.round(wt*50) + ' mg</div></div>' +
+        '<div class="res-box accent"><div class="res-label">Bag 3 (100 mg/kg / 16h)</div><div class="res-val">' + Math.round(wt*100) + ' mg</div></div>' +
+        '</div>';
+    }
+    document.getElementById('lcarn-out').innerHTML =
+      '<div class="alert-box alert-info"><span>💊</span><div><strong>L-Carnitine IV:</strong> 100 mg/kg IV load (max 6 g) over 30 min, then 50 mg/kg q8h (max 3 g/dose) until clinical improvement and ammonia normalizes.</div></div>';
+  }
+
+  function calcDigibind() {
+    const mode = document.getElementById('fab-mode').value;
+    const lbl = document.getElementById('fab-lbl');
+    const val = parseFloat(document.getElementById('fab-val').value) || 0;
+    let vials = 0, formulaNote = '';
+    if (mode === 'lvl') {
+      lbl.textContent = 'Measured Digoxin Level (µg/L)';
+      vials = (val * curPt.wt) / 100;
+      formulaNote = '(Level ' + val + ' µg/L × ' + curPt.wt.toFixed(1) + ' kg) ÷ 100';
+    } else {
+      lbl.textContent = 'Amount Ingested (mg)';
+      vials = (val * 0.8) / 0.5;
+      formulaNote = '(' + val + ' mg × 0.8) ÷ 0.5 mg/vial';
+    }
+    const roundedVials = Math.max(1, Math.ceil(vials));
+    document.getElementById('fab-out').innerHTML =
+      '<div class="res-grid">' +
+      '<div class="res-box"><div class="res-label">Estimated Digibind Vials</div><div class="res-val">' + roundedVials + ' vial' + (roundedVials > 1 ? 's' : '') + ' (' + (roundedVials * 40) + ' mg)</div><div class="res-note">Exact: ' + vials.toFixed(2) + ' vials | ' + formulaNote + '</div></div>' +
+      '<div class="res-box accent"><div class="res-label">Administration</div><div class="res-val">IV over 30 min</div><div class="res-note">Give IV bolus if cardiac arrest. Empiric unknown acute: 10–20 vials; chronic: 3–6 vials.</div></div>' +
+      '</div>';
+  }
+
+  function renderDrugs() {
+    const q = (document.getElementById('drug-search')?.value || '').toLowerCase();
+    const cls = document.getElementById('drug-cls')?.value || 'all';
+    const filtered = DRUGS.filter(d =>
+      (cls === 'all' || d.cls === cls) &&
+      (d.name.toLowerCase().includes(q) || d.cls.toLowerCase().includes(q) || d.target.toLowerCase().includes(q) || d.pearls.toLowerCase().includes(q))
+    );
+    const grid = document.getElementById('drug-grid');
+    if (!grid) return;
+    grid.innerHTML = filtered.length ? filtered.map(d =>
+      '<div class="drug-card" onclick="openDrug(' + d.id + ')">' +
+      '<span class="tag tag-blue">' + d.cls + '</span>' +
+      (d.abw ? '<span class="tag tag-amber">ABW Required (LD)</span>' : '<span class="tag tag-teal">IBW / DW</span>') +
+      '<h3 style="font-size:1rem; margin:4px 0;">' + d.name + '</h3>' +
+      '<div style="font-size:0.78rem; color:var(--muted);"><strong>Target:</strong> ' + d.target + '</div>' +
+      '<div style="font-size:0.76rem; color:var(--muted); margin-top:4px;"><strong>Weight:</strong> ' + d.wtRule + '</div>' +
+      '</div>'
+    ).join('') : '<div style="color:var(--muted); font-size:0.88rem; padding:12px;">No matching TDM drugs found.</div>';
+  }
+
+  function openDrug(id) {
+    const d = DRUGS.find(x => x.id === id); if (!d) return;
+    document.getElementById('mod-name').textContent = d.name;
+    document.getElementById('mod-body').innerHTML =
+      '<p><strong>Class:</strong> ' + d.cls + '</p>' +
+      '<p><strong>Weight Rule:</strong> ' + d.wtRule + '</p>' +
+      '<p><strong>Target Range:</strong> ' + d.target + '</p>' +
+      '<p><strong>Sampling:</strong> ' + d.sampling + '</p>' +
+      '<p style="margin-top:8px;"><strong>Clinical Pearls:</strong> ' + d.pearls + '</p>';
+    document.getElementById('drug-modal').classList.add('open');
+  }
+
+  function renderCard() {
+    const c = FLASHCARDS[fcIdx];
+    fcFlipped = false;
+    document.getElementById('fc-card').classList.remove('flipped');
+    document.getElementById('fc-cat').textContent = c.cat;
+    document.getElementById('fc-text').textContent = c.q;
+    document.getElementById('fc-hint').textContent = 'Tap card to reveal answer';
+    document.getElementById('fc-counter').textContent = 'Card ' + (fcIdx + 1) + ' of ' + FLASHCARDS.length;
+  }
+  function flipCard() {
+    fcFlipped = !fcFlipped;
+    const c = FLASHCARDS[fcIdx];
+    document.getElementById('fc-card').classList.toggle('flipped', fcFlipped);
+    document.getElementById('fc-text').textContent = fcFlipped ? c.a : c.q;
+    document.getElementById('fc-hint').textContent = fcFlipped ? 'Tap to see question' : 'Tap card to reveal answer';
+  }
+  function nextCard() { fcIdx = (fcIdx + 1) % FLASHCARDS.length; renderCard(); }
+  function prevCard() { fcIdx = (fcIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length; renderCard(); }
+  function shuffleCards() { FLASHCARDS.sort(() => Math.random() - 0.5); fcIdx = 0; renderCard(); }
+
+  function renderQuiz() {
+    const q = QUIZ[qIdx];
+    qAnswered = false;
+    document.getElementById('quiz-progress').textContent = 'Question ' + (qIdx + 1) + ' of ' + QUIZ.length + ' | Score: ' + qScore;
+    document.getElementById('quiz-q').textContent = q.q;
+    document.getElementById('quiz-fb').innerHTML = '';
+    document.getElementById('quiz-next-btn').style.display = 'none';
+    document.getElementById('quiz-opts').innerHTML = q.opts.map((o, i) =>
+      '<button class="quiz-opt" onclick="ansQuiz(' + i + ', this)">' + o + '</button>'
+    ).join('');
+  }
+  function ansQuiz(i, btn) {
+    if (qAnswered) return;
+    qAnswered = true;
+    const q = QUIZ[qIdx];
+    const btns = document.querySelectorAll('.quiz-opt');
+    if (i === q.ans) { qScore++; btn.classList.add('correct'); }
+    else { btn.classList.add('wrong'); btns[q.ans].classList.add('correct'); }
+    document.getElementById('quiz-fb').innerHTML = '<div class="alert-box alert-info"><span>💡</span><div>' + q.exp + '</div></div>';
+    if (qIdx < QUIZ.length - 1) document.getElementById('quiz-next-btn').style.display = 'inline-flex';
+  }
+  function nextQuiz() { if (qIdx < QUIZ.length - 1) { qIdx++; renderQuiz(); } }
+  function resetQuiz() { qIdx = 0; qScore = 0; renderQuiz(); }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    recalcAll();
+    renderDrugs();
+    renderCard();
+    renderQuiz();
+  });
+</script>
+</body>
+</html>
